@@ -16,10 +16,10 @@ systems, boolean algebra, logic gates, K-maps and some elementary
 knowledge of latches and flip-flops. At this stage, they do not use VHDL
 or any other HDL, and they do not know anything about simulation.
 
-For practical work, the students use the Quartus II design software from
-Altera. As hardware platform, they use the DE0 Digital Systems Board
-supplied by Terasic . It consists of a Cyclone III FPGA with about
-15,000 cells, LEDs, switches, push buttons and seven segment displays.
+For practical work, the students use the Quartus Prime Lite design software from
+Altera. As hardware platform, they use the DE10-Lite Digital Systems Board
+supplied by Terasic. It consists of a MAX10 FPGA with about
+40,000 cells, LEDs, switches, push buttons and seven segment displays.
 
 All the practical work in the first course is done using schematic entry
 and using logic gates to complete the assignments. They do use
@@ -47,15 +47,23 @@ image::010convertbdftohdl.png[010convertbdftohdl]
 Of course, this has to be done for every file in the project and every
 time the files have changed. This is not only dull, but also error
 prone. You can easily forget to convert a changed file, render the
-design useless.
+simulation useless.
 
 This document describes a set of files that deals with all of the
 problems mentioned above. There are two files: a script that handles the
 conversion of Block Design Files to VHDL files and starts ModelSim
 automatically, and a file that will set up the script as part of a
 so-called _design flow_. The files run both on Windows and Linux
-operating systems. Both the Subscription Edition and the Web Edition are
-supported.
+operating systems. Currently only the Lite edition is supported.
+
+*Note:* QuestaSim can also be used by this software. You may have to set
+the path to the QuestaSim executable.
+
+*Note:* on Linux, QuestaSim needs a controlling terminal. If you start
+Quartus via a desktop icon, please adapt the info *in* the icon file
+to use a terminal. If QuestaSim doesn't find a controlling terminal,
+it will exit immediately but Quartus doesn't reap it. This is visible
+in the process list; the QuestaSim executable will be a zombie process.
 
 This document consists of eight sections. Section xref:sec:projsetup[2]
 describes more about how a typical project is set up.
@@ -79,7 +87,7 @@ Please note that the script hasn’t been tested with Mega Functions or
 MaxII functions, only with primitive functions such as AND, OR, and NOT.
 
 There is a similar script for converting BDF files to Verilog files by
-Chris Zeh. See .
+Chris Zeh.
 
 [[sec:projsetup]]
 == A Typical Quartus Project Setup
@@ -154,7 +162,7 @@ The script is written in Tcl (”tickle”). Tcl is a _scripting language_,
 a language designed for automating tasks which could be done by hand by
 an human operator. The language provides a full set of flow control
 statements, functions and a lot of routines (in Tcl they all are called
-commands). For a introductory course on Tcl, see  and .
+commands). For a introductory course on Tcl, see https://www.tcl-lang.org/man/tcl8.5/tutorial/tcltutorial.html[this tutorial].
 
 The Quartus environment heavily uses Tcl for scripting purposes and
 provides a set of packages. The packages provide an interface to
@@ -239,7 +247,7 @@ post_message -type info "BDF to VHDL converter & ModelSim Starter v1.3"
 post_message -type info "#############################################"
 ----
 
-In the first stage, the script checks if there is there is an opened
+In the first stage, the script checks if there is an opened
 project. It is needed to continue. If there’s no opened project, the
 script exits with a failure. This can be seen in
 Listing xref:code:openproject[the project-open check]. (Here you can see an
@@ -286,7 +294,17 @@ if { [string length $modelsim_exec_path] == 0 } {
 	post_message -type info "OS is: $opsys" 
 
 	# Try to get ModelSim path from user preferences
-	set modelsim_exec_path [get_user_option -name EDA_TOOL_PATH_MODELSIM_ALTERA]
+	set found_questa 0
+	if {[ catch {set modelsim_exec_path [get_user_option -name EDA_TOOL_PATH_MODELSIM_ALTERA]} ] } {
+		post_message -type info "EDA_TOOL_PATH_MODELSIM_ALTERA not found!"
+		if {[ catch {set modelsim_exec_path [get_user_option -name EDA_TOOL_PATH_QUESTA_INTEL]} ] } {
+			post_message -type info "EDA_TOOL_PATH_QUESTA_INTEL not found!"
+			set modelsim_exec_path ""
+		} else {
+			post_message -type info "EDA_TOOL_PATH_QUESTA_INTEL found!"
+			set found_questa 1
+		}
+	}
 
 	if { [string length $modelsim_exec_path] > 0} {
 		# User has entered a path in EDA Tool Options...
@@ -295,7 +313,7 @@ if { [string length $modelsim_exec_path] == 0 } {
 		# Different OSes...
 		switch $opsys {
 			linux { append modelsim_exec_path "/vsim" }
-			windows { append modelsim_exec_path "/modelsim.exe" }
+			windows { if {$found_questa == 1} { append modelsim_exec_path "/questasim.exe" } else { append modelsim_exec_path "/modelsim.exe" } }
 			default { post_message -type error "Cannot continue: unknowm platform is $opsys. Bailing out."
 					return False }
 		}
@@ -330,6 +348,11 @@ if { [string length $modelsim_exec_path] == 0 } {
 
 # Normalize path name (get rid of ../ and ./ etc)
 set modelsim_exec_path [file normalize $modelsim_exec_path]
+if { $found_questa == 1 } {
+	post_message -type info "QuestaSim path: $modelsim_exec_path"
+} else {
+	post_message -type info "ModelSim path: $modelsim_exec_path"
+}
 ----
 
 Now, the script checks whether the ModelSim executable is executable.
@@ -387,16 +410,6 @@ Quartus, the analysis will fail.
 . If you stripped the project of all non-essential files and at startup
 you change the device, and the previous device files are not installed,
 the analysis will fail.
-
-In case of the second item, you can simply restart the script, because
-now there is a database and a top level design entity is available. In
-case of the fourth and fifth item, you handle as follows:
-
-* Close Quartus.
-* Open de directory of your Quartus project.
-* Remove the file `defaults.qdf`.
-* Remove de `db` and `incremental_db` directories.
-* Restart Quartus and open your project.
 
 The code is presented in
 Listing xref:code:checkdatabase[the project-database check].
@@ -457,13 +470,12 @@ post_message -type info "Found top level entity file name : $top_level_entity_fi
 # top level entity, but there is a project database). 
 if { [string compare $top_level_entity_file_name  ""] == 0} {
 	post_message -type error "Top level filename is empty. Please enter a file, rerun Analysis & Synthesis and start again. Bailing out."
-	return False;
+	return False
 }
 ----
 
 In Listing xref:code:allbdffiles[the BDF file list], all BDF filenames in
-the project are saved (this will be later explained). Then we print a
-nice line about what we are going to do.
+the project are saved (this will be later explained).
 
 .Collect BDF files in the project directory
 [source,tcl,id=code:allbdffiles]
@@ -542,9 +554,18 @@ foreach_in_collection asgn_id [get_all_assignments -type global -name BDF_FILE] 
 	}	
 
 	if {$generate_vhdl_file == 1} {
-		# Start the Quartus Mapper for generating VHDL description
-		post_message -type info "exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name"
-		exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name
+		# Check if the BDF file is on the disk...
+		if {[file exists $bdf_design_file_name]} {
+			# Start the Quartus Mapper for generating VHDL description
+			post_message -type info "    Running: exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name"
+			if { [catch { exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name } result ] } {
+				post_message -type error "There is an error in file $bdf_design_file_name. Please correct the error and rerun. Bailing out!"
+				return False
+			}
+		} else {
+			# BDF file name is in the project environment but not on the disk
+			post_message -type info "No BDF file $bdf_design_file_name found."
+		}
 	} else {
 		post_message -type info "    VHDL file up to date, no need for creating"
 	}
@@ -581,18 +602,11 @@ digital design and not for learning how to use ModelSim.
 
 By deleting all unwanted VHDL files we can set up a ModelSim command
 script containing a fine piece of code for including all VHDL files. See
-Listing xref:code:modcommand[the ModelSim command-file loop] on page .
+Listing xref:code:modcommand[the ModelSim command-file loop] below.
 
 .Remove VHDL files belonging to unused BDF files
 [source,tcl,id=code:removevhdl]
 ----
-# All the BDF files in the project directory but NOT in the project environment
-if { [llength $all_bdf_design_file_names] > 0} {
-	post_message -type info "All remaining BDF files in project directory: $all_bdf_design_file_names"
-} else {
-	post_message -type info "No remaining BDF files in project directory"
-}
-
 # We remove all VHDL files for which a BDF file exists but not in the project
 # environment. We do this so that ModelSim will not accidentally compile and
 # load them.
@@ -611,7 +625,7 @@ foreach files $all_bdf_design_file_names {
 The last two stages can best be seen in one view, as seen in Listing 
 xref:code:checkstart[the ModelSim startup code]. For simulation to start, the
 filename where the top level entity resides should be the same as the
-name of the top level entity (For BDF files, the entity name is the same
+name of the top level entity. (For BDF files, the entity name is the same
 as the filename without the extension.) This is first checked, and the
 script issues an error if the check failed. By convention, and because
 the script can’t handle command line arguments, the name of the command
@@ -626,7 +640,7 @@ Of course, when the test fails, an error is issued.
 .Check the top-level filename and start ModelSim
 [source,tcl,id=code:checkstart]
 ----
-# Check if the top level file name is what we expected.
+i# Check if the top level file name is what we expected.
 if { [string compare [file rootname $top_level_entity_file_name] $top_level_entity] == 0 } {
 	# Correct file name
 	post_message -type info "Top level file name is correct."
@@ -710,7 +724,7 @@ simulator as a test). The complete script can be found in
 Appendix xref:app:completescript[10].
 
 Then, simply create a file named
-`tmwc_BDF_Conversion_And_Simulation.tmf` (mind the extension) using a
+`tmwc_BDF_Compile_And_Simulation.tmf` (mind the extension) using a
 text editor and copy the the code from Listing xref:code:tmf[the design-flow file] in
 Appendix xref:app:completescript[10] into the file. Then move the file into
 your Windows profile directory, which is usually something like
@@ -734,16 +748,16 @@ the user’s profile directory.
 ----
 <?xml version= "1.0"?>
 <!--
-* File name:	tmwc_BDF_Conversion_And_Simulation.tmf
-* Date:         5 mar 2014
-* Version:      1.1
+* File name:	tmwc_BDF_Compile_And_Simulation.tmf
+* Date:         26 nov 2026
+* Version:      1.2
 * Author:       Jesse op den Brouw
 *
 * Description:	Flow File for Compiling A Quartus Project
                 and Converting/Simulating BDF Files
 ****************************************************************
 -->
-<tasks flowname = "BDF Conversion And Simulation" type = "user">
+<tasks flowname = "BDF Compile And Simulation" type = "user">
 	<predefined_tasks>
 		<id>fsm_viewer</id>
 		<id>netlist_viewers</id>
@@ -775,7 +789,7 @@ After you installed the appropriate files, you just simple start the
 Quartus software and select the BDF design flow from the Tasks pane. See
 Figure xref:020useofdesignflow[4].
 
-.The BDF Conversion And Simulation Design Flow.
+.The BDF Compile And Simulation Design Flow.
 [#020useofdesignflow]
 image::020useofdesignflow.png[020useofdesignflow]
 
@@ -816,7 +830,10 @@ but up till now there’s no remedy for that.
 * If a component in your design has an unused output (e.g., a carry out
 of the most significant bit of a full adder), Quartus will not generate
 an output signal in the VHDL file, hence you cannot use the signal in
-ModelSim.
+ModelSim. Remedy: assign the signal to an output.
+* Sometimes, ModelSim will issue an error but the synthesis completes
+successfully. This is mostly due to the fact that ModelSim is more
+strict in the VHDL syntax.
 
 [[app:completescript]]
 == The Complete Tcl Script
