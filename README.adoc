@@ -213,7 +213,7 @@ The script starts with a lot of comment explaining the working of the
 script in shorthand. The script is unable to handle arguments due to the
 fact that it is called as part of a flow by the Quartus GUI. There is
 only one user option available as you can see in
-Listing xref:code:modelsimpath[[code:modelsimpath]]. If you don’t want the
+Listing xref:code:modelsimpath[code:modelsimpath]. If you don’t want the
 script to find the ModelSim install path, please fill in the user
 option.
 
