@@ -217,7 +217,7 @@ Listing xref:code:modelsimpath[code:modelsimpath]. If you don’t want the
 script to find the ModelSim install path, please fill in the user
 option.
 
-[#code:modelsimpath]
+[code:modelsimpath]
 [source,tcl]
 ----
 # User input: set to the modelsim path. Keep empty for autodetect.
