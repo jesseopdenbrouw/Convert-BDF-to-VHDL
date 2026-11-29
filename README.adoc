@@ -1328,3 +1328,5 @@ are converted.
 * 19-09-2018: Updated the script, changed command batch file for
 VBscript, typos.
 * 27-08-2021: Update the script and documentation.
+* 29-11-2026: Initial asciidoc version.
+
