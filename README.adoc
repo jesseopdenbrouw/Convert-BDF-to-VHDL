@@ -54,7 +54,7 @@ so-called _design flow_. The files run both on Windows and Linux
 operating systems. Both the Subscription Edition and the Web Edition are
 supported.
 
-This document consists of eight sections. Section #sec:projsetup[2]
+This document consists of eight sections. Section sec:projsetup[2]
 describes more about how a typical project is set up.
 Section #sec:environment[3] describes the environment the script runs
 in. Section #sec:overview[4] contains a first description on what the
