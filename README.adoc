@@ -213,7 +213,7 @@ Listing #code:modelsimpath[[code:modelsimpath]]. If you don’t want the
 script to find the ModelSim install path, please fill in the user
 option.
 
-[source,tclfix]
+[source,tcl]
 ----
 # User input: set to the modelsim path. Keep empty for autodetect.
 #set modelsim_exec_path "/opt/altera/12.1sp1/modelsim_ase/linuxaloem/vsim"
@@ -224,7 +224,7 @@ Just as any script, it first prints a pretty banner. Currently, we have
 version 1.3 available. See
 Listing #code:printbanner[[code:printbanner]].
 
-[source,tclfix]
+[source,tcl]
 ----
 # Print a nice banner
 post_message -type info "#############################################"
@@ -239,7 +239,7 @@ Listing #code:openproject[[code:openproject]]. (Here you can see an
 example of Quartus’ API, `is_project_open` is a function of the project
 package.) For more information, see .
 
-[source,tclfix]
+[source,tcl]
 ----
 # Check for project opened.
 if {![is_project_open]} { 
@@ -263,7 +263,7 @@ Listing #code:findmodelsim[[code:findmodelsim]] . The found path is then
 normalized, which means that references such as `../` and `./` are
 removed. The path is displayed on screen. +
 
-[source,tclfix]
+[source,tcl]
 ----
 # Export any newly changed/added/removed assignments
 export_assignments
@@ -326,7 +326,7 @@ set modelsim_exec_path [file normalize $modelsim_exec_path]
 Now, the script checks whether the ModelSim executable is executable.
 See Listing #code:checkexec[[code:checkexec]].
 
-[source,tclfix]
+[source,tcl]
 ----
 # Check if the ModelSim executable is executable...
 if { [file executable $modelsim_exec_path] == 0 } {
@@ -341,7 +341,7 @@ Please read the comment provided with the code. (Normally, — the source
 is the documentation — should not hold true, but is this case it’s
 pretty accurate.)
 
-[source,tclfix]
+[source,tcl]
 ----
 # Set the project directory. This is needed because if you have added a BDF file
 # that is not in the project directory (e.g. ../<some_other_dir>/file.bdf),
@@ -390,7 +390,7 @@ case of the fourth and fifth item, you handle as follows:
 The code is presented in
 Listing #code:checkdatabase[[code:checkdatabase]].
 
-[source,tclfix]
+[source,tcl]
 ----
 # Get current revision
 # Check if there is a database. If not, create one.
@@ -428,7 +428,7 @@ exists. When it fails, there is no file (you probably deleted it), but
 the project has a database. You have to enter a file. See
 Listing #code:findtoplevel[[code:findtoplevel]].
 
-[source,tclfix]
+[source,tcl]
 ----
 # Find top level entity currently !focused! See Quartus:
 # Assignments->Settings->General->Top Level Entity
@@ -452,7 +452,7 @@ In Listing #code:allbdffiles[[code:allbdffiles]], all BDF filenames in
 the project are saved (this will be later explained). Then we print a
 nice line about what we are going to do.
 
-[source,tclfix]
+[source,tcl]
 ----
 # Create a list of all BDF files in the project DIRECTORY. We need this list
 # for later on. If a BDF file is in the project environment, we remove it from
@@ -479,7 +479,7 @@ are in the project directory but not in the project environment (these
 files are somehow saved in the directory but are not used in the
 project).
 
-[source,tclfix]
+[source,tcl]
 ----
 # Find all BDF files in project. This excludes BDF files that are in the
 # project directory but not in the project environment. For all BDF files in
@@ -568,7 +568,7 @@ By deleting all unwanted VHDL files we can set up a ModelSim command
 script containing a fine piece of code for including all VHDL files. See
 Listing  #code:modcommand[[code:modcommand]] on page .
 
-[source,tclfix]
+[source,tcl]
 ----
 # All the BDF files in the project directory but NOT in the project environment
 if { [llength $all_bdf_design_file_names] > 0} {
@@ -607,7 +607,7 @@ started. Please note the ’&’ at the end of the `exec` command. Doing
 this will prevent the execution of ModelSim to freeze the Quartus IDE.
 Of course, when the test fails, an error is issued.
 
-[source,tclfix]
+[source,tcl]
 ----
 # Check if the top level file name is what we expected.
 if { [string compare [file rootname $top_level_entity_file_name] $top_level_entity] == 0 } {
@@ -656,7 +656,7 @@ to include the code of Listing #code:modcommand[[code:modcommand]]. This
 means it will also compile VHDL files that do not have an associated BDF
 file.
 
-[source,tclfix]
+[source,tcl]
 ----
 foreach vhd_file [ glob *.vhd ] {
     puts "Compiling: $vhd_file"
@@ -805,7 +805,7 @@ ModelSim.
 The complete script can also be downloaded from
 https://github.com/jesseopdenbrouw/Convert-BDF-to-VHDL.
 
-[source,tclfix]
+[source,tcl]
 ----
 #
 # TCL script for creating VHDL descriptions from a Block Design Files
