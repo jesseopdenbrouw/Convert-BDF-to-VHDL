@@ -1,4 +1,5 @@
 = Conerting Altera BDF Files to VHDL Files and start Modelsim
+:sectnums:
 
 [[sec:introduction]]
 == Introduction
@@ -56,15 +57,15 @@ supported.
 
 This document consists of eight sections. Section xref:sec:projsetup[2]
 describes more about how a typical project is set up.
-Section #sec:environment[3] describes the environment the script runs
-in. Section #sec:overview[4] contains a first description on what the
-scripts actually does. Section #sec:internal[5] gives an in-depth
+Section xref:sec:environment[3] describes the environment the script runs
+in. Section xref:sec:overview[4] contains a first description on what the
+scripts actually does. Section xref:sec:internal[5] gives an in-depth
 explanation of the script’s internal working.
-Section #sec:modelsimcommandfile[6] gives some hints on how to set up a
-generic ModelSim command file. Section #sec:installation[7] describes
+Section xref:sec:modelsimcommandfile[6] gives some hints on how to set up a
+generic ModelSim command file. Section xref:sec:installation[7] describes
 the installation of the script and the design flow file.
-Section #sec:remember[8] gives some notes on things to avoid when
-creating schematics. At last, Section #sec:issues[9] deals about some
+Section xref:sec:remember[8] gives some notes on things to avoid when
+creating schematics. At last, Section xref:sec:issues[9] deals about some
 known issues.
 
 The intended audience are designers who make use of Block Design Files
