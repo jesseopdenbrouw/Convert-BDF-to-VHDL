@@ -10,10 +10,10 @@
 #       commands for the simulation to work (thus also all vcom and
 #       vsim commands).
 #
-# Version 1.3beta11  -  2021/02/02
+# Version 1.3beta14  -  2025/11/09
 #
-# (c)2021, Jesse op den Brouw, <j.e.j.opdenbrouw@hhs.nl>
-# (c)2021, De Haagse Hogeschool [www.hhs.nl]
+# (c)2025, Jesse op den Brouw, <j.e.j.opdenbrouw@hhs.nl>
+# (c)2025, De Haagse Hogeschool [www.hhs.nl]
 #
 #
 # This script works as follows:
@@ -69,7 +69,17 @@ if { [string length $modelsim_exec_path] == 0 } {
 	post_message -type info "OS is: $opsys" 
 
 	# Try to get ModelSim path from user preferences
-	set modelsim_exec_path [get_user_option -name EDA_TOOL_PATH_MODELSIM_ALTERA]
+	set found_questa 0
+	if {[ catch {set modelsim_exec_path [get_user_option -name EDA_TOOL_PATH_MODELSIM_ALTERA]} ] } {
+		post_message -type info "EDA_TOOL_PATH_MODELSIM_ALTERA not found!"
+		if {[ catch {set modelsim_exec_path [get_user_option -name EDA_TOOL_PATH_QUESTA_INTEL]} ] } {
+			post_message -type info "EDA_TOOL_PATH_QUESTA_INTEL not found!"
+			set modelsim_exec_path ""
+		} else {
+			post_message -type info "EDA_TOOL_PATH_QUESTA_INTEL found!"
+			set found_questa 1
+		}
+	}
 
 	if { [string length $modelsim_exec_path] > 0} {
 		# User has entered a path in EDA Tool Options...
@@ -78,7 +88,7 @@ if { [string length $modelsim_exec_path] == 0 } {
 		# Different OSes...
 		switch $opsys {
 			linux { append modelsim_exec_path "/vsim" }
-			windows { append modelsim_exec_path "/modelsim.exe" }
+			windows { if {$found_questa == 1} { append modelsim_exec_path "/questasim.exe" } else { append modelsim_exec_path "/modelsim.exe" } }
 			default { post_message -type error "Cannot continue: unknowm platform is $opsys. Bailing out."
 					return False }
 		}
@@ -113,7 +123,11 @@ if { [string length $modelsim_exec_path] == 0 } {
 
 # Normalize path name (get rid of ../ and ./ etc)
 set modelsim_exec_path [file normalize $modelsim_exec_path]
-post_message -type info "ModelSim path: $modelsim_exec_path"
+if { $found_questa == 1 } {
+	post_message -type info "QuestaSim path: $modelsim_exec_path"
+} else {
+	post_message -type info "ModelSim path: $modelsim_exec_path"
+}
 
 # Check if the ModelSim executable is executable...
 if { [file executable $modelsim_exec_path] == 0 } {
@@ -173,7 +187,7 @@ post_message -type info "Found top level entity file name : $top_level_entity_fi
 # top level entity, but there is a project database). 
 if { [string compare $top_level_entity_file_name  ""] == 0} {
 	post_message -type error "Top level filename is empty. Please enter a file, rerun Analysis & Synthesis and start again. Bailing out."
-	return False;
+	return False
 }
 
 # Create a list of all BDF files in the project DIRECTORY. We need this list
@@ -228,9 +242,18 @@ foreach_in_collection asgn_id [get_all_assignments -type global -name BDF_FILE] 
 	}	
 
 	if {$generate_vhdl_file == 1} {
-		# Start the Quartus Mapper for generating VHDL description
-		post_message -type info "exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name"
-		exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name
+		# Check if the BDF file is on the disk...
+		if {[file exists $bdf_design_file_name]} {
+			# Start the Quartus Mapper for generating VHDL description
+			post_message -type info "    Running: exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name"
+			if { [catch { exec quartus_map --read_settings_files=on --write_settings_files=off $current_revision -c $current_revision --convert_bdf_to_vhdl=$bdf_design_file_name } result ] } {
+				post_message -type error "There is an error in file $bdf_design_file_name. Please correct the error and rerun. Bailing out!"
+				return False
+			}
+		} else {
+			# BDF file name is in the project environment but not on the disk
+			post_message -type info "No BDF file $bdf_design_file_name found."
+		}
 	} else {
 		post_message -type info "    VHDL file up to date, no need for creating"
 	}
