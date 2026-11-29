@@ -161,7 +161,7 @@ provides a set of packages. The packages provide an interface to
 Quartus’ internal information. The script makes use of the
 `::quartus::project` Tcl package. More information can be found in .
 Examples are: finding the top level design name, the project directory.
-For an extensive overview and examples, see  and  .
+For an extensive overview and examples, see https://docs.altera.com/r/docs/683325/18.1/quartus-prime-standard-edition-user-guide-scripting/tcl-scripting?contentId=hDfYhfCtZck2SvALVZYuEA[Quartus TCL Scripting].
 
 The script makes use of the `quartus_map` command. This command is able
 to do a lot of things for you: create the design database, convert
@@ -244,7 +244,7 @@ project. It is needed to continue. If there’s no opened project, the
 script exits with a failure. This can be seen in
 Listing xref:code:openproject[the project-open check]. (Here you can see an
 example of Quartus’ API, `is_project_open` is a function of the project
-package.) For more information, see .
+package.) For more information, see https://docs.altera.com/r/docs/683325/18.1/quartus-prime-standard-edition-user-guide-scripting/tcl-scripting?contentId=hDfYhfCtZck2SvALVZYuEA[Quartus TCL Scripting].
 
 .Check whether a Quartus project is open
 [source,tcl,id=code:openproject]
