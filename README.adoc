@@ -828,7 +828,7 @@ https://github.com/jesseopdenbrouw/Convert-BDF-to-VHDL.
 [#code:completescript]
 [source,tcl]
 ----
-include::start_sim.tcl
+include::start_sim.tcl[]
 ----
 
 [[app:completeflowfile]]
