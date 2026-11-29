@@ -164,12 +164,12 @@ For an extensive overview and examples, see  and  .
 
 The script makes use of the `quartus_map` command. This command is able
 to do a lot of things for you: create the design database, convert
-files, analysis and synthesis. See Quartus AN309^citation needed^.
+files, analysis and synthesis. See Quartus AN309.
 
 When the script runs, it prints information in the System tab of the
 Message window. This is done by the `post_message` command, optionally
 followed by a message type. An example of some output can be seen in
-Figure  link:#015examplemessage[3].
+Figure link:#015examplemessage[3].
 
 Note there’s no way to pass arguments to the script, so you can’t pass
 the name of the ModelSim command file. That’s why the script always
@@ -217,6 +217,7 @@ Listing xref:code:modelsimpath[[code:modelsimpath]]. If you don’t want the
 script to find the ModelSim install path, please fill in the user
 option.
 
+[#code:modelsimpath]
 [source,tcl]
 ----
 # User input: set to the modelsim path. Keep empty for autodetect.
