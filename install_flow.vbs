@@ -1,9 +1,9 @@
 '
 '    install_flow.vbs
 '
-' (c)2018, J. op den Brouw <J.E.J.opdenBrouw@hhs.nl>
+' (c)2026, J. op den Brouw <J.E.J.opdenBrouw@hhs.nl>
 '
-' This program installs the INLDIG flow file into the user's profile folder
+' This program installs the BDF-to-VHDL flow file into the user's profile folder
 '
 
 ' Warn if undefined variables
@@ -29,7 +29,7 @@ Dim result
 ' The script to start from the flow
 startsimfilename = "start_sim.tcl"
 ' The flow file
-flowFileName = "tmwc_BDF_Conversion_And_Simulation.tmf"
+flowFileName = "tmwc_BDF_Compile_And_Simulation.tmf"
 
 ' Find user profile folder
 Set objWSHshell = WScript.CreateObject( "WScript.Shell" )
@@ -43,17 +43,17 @@ currentFolderName = fso.GetParentFolderName(WScript.ScriptFullName)
 
 ' Check if script file exists, bail out if not
 If not fso.FileExists(fso.BuildPath(currentFolderName, startsimfilename)) Then
-  MsgBox "Missing " & startsimfilename & "! Cannot continue!" & vbCrLf & "Press OK to stop execution", vbCritical, "ERROR!"
+  MsgBox "Missing " & startsimfilename & "! DID YOU RUN FROM A COMPRESSED FILE? Cannot continue!" & vbCrLf & "Press OK to stop execution", vbCritical, "ERROR!"
   Wscript.Quit
 End If
 
 ' Check if flow file exists, bail out if not
 If not fso.FileExists(fso.BuildPath(currentFolderName, flowFileName)) Then
-  MsgBox "Missing " & flowFileName & "! Cannot continue!" & vbCrLf & "Press OK to stop execution", vbCritical, "ERROR!"
+  MsgBox "Missing " & flowFileName & "! DID YOU RUN FROM A COMPRESSED FILE? Cannot continue!" & vbCrLf & "Press OK to stop execution", vbCritical, "ERROR!"
   Wscript.Quit
 End If
 
-'MsgBox "File " & startsimfilename & " exists in current folder." & vbCrLf & "Press OK to continue", vbOKOnly, "Copying scripts for INLDIG"
+'MsgBox "File " & startsimfilename & " exists in current folder." & vbCrLf & "Press OK to continue", vbOKOnly, "Copying scripts for BDF"
 
 'Read in flow file
 set objFile=fso.OpenTextFile(fso.BuildPath(currentFolderName, flowFileName), fsoForReading)
@@ -70,7 +70,7 @@ newContent=replace(oldContent,"H:/QUARTUS/common/" & startsimfilename, chr(34) &
 'MsgBox newContent
 
 ' Give the user the option to continue the installation or to abort
-result = MsgBox ("Ready to install the flow file in the user's profile folder." & vbCrLf & "Press OK to continue, Cancel to cancel.", vbOKCancel, "Install scripts for Quartus INLDIG flow")
+result = MsgBox ("Ready to install the flow file in the user's profile folder." & vbCrLf & "Press OK to continue, Cancel to cancel.", vbOKCancel, "Install script for Quartus BDF flow")
 If result = vbCancel Then
   MsgBox "Cancelling installation", vbOKOnly, "Cancel pressed"
   Wscript.Quit
@@ -96,5 +96,5 @@ objFile.Close
 Err.Clear
 
 ' Give the user visual feedback
-MsgBox "Installed the flow file in the user's profile folder." & vbCrLf & "Press OK to end the installation.", vbOKOnly, "Install scripts for Quartus INLDIG flow"
+MsgBox "Installed the flow file in the user's profile folder." & vbCrLf & "Press OK to end the installation.", vbOKOnly, "Install script for Quartus BDF flow"
 
