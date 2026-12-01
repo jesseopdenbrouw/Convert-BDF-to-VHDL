@@ -1,6 +1,6 @@
 <?xml version= "1.0"?>
 <!--
-* File name:	tmwc_BDF_Conversion_And_Simulation.tmf
+* File name:	tmwc_BDF_Compile_And_Simulation.tmf
 * Date:         5 mar 2014
 * Version:      1.1
 * Author:       Jesse op den Brouw
@@ -9,7 +9,7 @@
                 and Converting/Simulating BDF Files
 ****************************************************************
 -->
-<tasks flowname = "BDF Conversion And Simulation" type = "user">
+<tasks flowname = "BDF Compile And Simulation" type = "user">
 	<predefined_tasks>
 		<id>fsm_viewer</id>
 		<id>netlist_viewers</id>
