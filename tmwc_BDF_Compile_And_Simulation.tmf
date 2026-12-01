@@ -1,8 +1,8 @@
 <?xml version= "1.0"?>
 <!--
 * File name:	tmwc_BDF_Compile_And_Simulation.tmf
-* Date:         5 mar 2014
-* Version:      1.1
+* Date:         26 nov 2026
+* Version:      1.2
 * Author:       Jesse op den Brouw
 *
 * Description:	Flow File for Compiling A Quartus Project
