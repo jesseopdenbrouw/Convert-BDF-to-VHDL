@@ -5,7 +5,7 @@
 [[sec:introduction]]
 == Introduction
 
-Students of the Department faculty of Electrical and Electronics
+Students of the Department of Electrical and Electronics
  Engineering at the The Hague University of Applied
 Sciencesfootnote:[In Dutch: De Haagse Hogeschool] (THUAS)
 get acquainted with digital design in the first year of their study. The
