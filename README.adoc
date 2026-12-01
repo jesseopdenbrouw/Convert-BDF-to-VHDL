@@ -269,7 +269,7 @@ executable if the user left the install path option blank. First, the
 Quartus user environment is consulted and if this is not set, the script
 searches the Quartus installation directory for the ModelSim
 installation. This means that you have to install ModelSim somewere
-under the Altera root install path. Currently, the script can handle
+under the Quartus root install path. Currently, the script can handle
 Windows and Linux systems. The script will use the ModelSim Starter
 Edition, even if it finds more than one ModelSim installation. The
 script bails out if it cannot find a ModelSim installation.
@@ -394,7 +394,7 @@ provided during set up of the Quartus project. If there’s no top level
 entity found, the script will try to create one. It sets the current
 revision and starts the Quartus command `quartus_map` with a long list
 of options. Please note the `catch` statement along with the `exec`
-statement. When the command fails, the script issues an error message
+statement. When the command fails, the script would issue an error message
 and exits. The `catch` command prevents that. Instead the script prints
 some information about the failure of the command. When this happens,
 there are five possibilities:
