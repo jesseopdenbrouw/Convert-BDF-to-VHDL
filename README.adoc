@@ -217,7 +217,7 @@ for details.]
 == The Script’s Internal Working
 
 For the impatients: a complete printout of the script can be found in
-Appendix xref:app:completescript[10]. +
+Chapter xref:app:completescript[10]. +
 The script starts with a lot of comment explaining the working of the
 script in shorthand. The script is unable to handle arguments due to the
 fact that it is called as part of a flow by the Quartus GUI. There is
@@ -685,7 +685,7 @@ file the project contains, but as files are added or deleted, it is easy
 to include the code of Listing xref:code:modcommand[the ModelSim command-file loop]. This
 `foreach` loop compiles all VHDL files in the currect directory, which
 means it will also compile VHDL files that do not have an associated BDF
-file.
+file (like the testbench).
 
 .Compile all VHDL files in the current directory
 [source,tcl,id=code:modcommand]
@@ -714,8 +714,7 @@ ModelSim.
 
 Installation of this script as a item in a so-called _design flow_ is
 not complicated. You can create a flow by hand or use the example file
-in Listing xref:code:tmf[the design-flow file]. Creating a design flow is discussed in
-()^still not found^.
+in Listing xref:code:tmf[the design-flow file].
 
 First, you should save the script in a directory. As you can see at the
 end of the Listing, we use `H:``\``QUARTUS``\``common` and name the
@@ -739,9 +738,10 @@ where the path of the script is presented. It should match the path
 where you placed the script. Note: do _not_ include whitespaces in the
 script’s path!
 
-Appendix xref:app:installscript[12] shows an example Windows Visual Basic
+Chapter xref:app:installscript[12] shows an example Windows Visual Basic
 script to automatically install the script and the design flow file in
-the user’s profile directory.
+the user’s profile directory. Chapter ixref:app:installscriptlinux[13]
+shows a simple shell script to install the flow on Linux.
 
 .Quartus design-flow task definition
 [source,xml,id=code:tmf]
@@ -833,7 +833,7 @@ an output signal in the VHDL file, hence you cannot use the signal in
 ModelSim. Remedy: assign the signal to an output.
 * Sometimes, ModelSim will issue an error but the synthesis completes
 successfully. This is mostly due to the fact that ModelSim is more
-strict in the VHDL syntax.
+strict on the VHDL syntax.
 
 [[app:completescript]]
 == The Complete Tcl Script
@@ -1314,6 +1314,31 @@ Err.Clear
 ' Give the user visual feedback
 MsgBox "Installed the flow file in the user's profile folder." & vbCrLf & "Press OK to end the installation.", vbOKOnly, "Install script for Quartus BDF flow"
 ----
+
+[[app:installscriptlinux]]
+== Example of a Install Script on Linux
+[source,bash]
+----
+#!/bin/bash
+#
+# Install the BDF-to-VHDL-and-start-Modelsim Flow on Linux
+#
+# (c)2026 Jesse op den Brouw
+#
+# Run this command in the same directory as the TMF file
+#
+
+TMF_FILE=tmwc_BDF_Compile_And_Simulation.tmf
+
+sed -E "s#H:/QUARTUS/common#$(pwd)#" $TMF_FILE > $HOME/.altera.quartus/$TMF_FILE
+
+if [ $? -eq 0 ]; then
+    echo "Successfully installed the script"
+else
+    echo "Error: installation made an error!"
+fi
+----
+
 
 [[app:changelogandtodo]]
 == Changelog & To Do
