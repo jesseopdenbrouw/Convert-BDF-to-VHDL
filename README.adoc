@@ -19,7 +19,7 @@ or any other HDL, and they do not know anything about simulation.
 For practical work, the students use the Quartus Prime Lite design software from
 Altera. As hardware platform, they use the DE10-Lite Digital Systems Board
 supplied by Terasic. It consists of a MAX10 FPGA with about
-40,000 cells, LEDs, switches, push buttons and seven segment displays.
+50,000 cells, LEDs, switches, push buttons and seven segment displays.
 
 All the practical work in the first course is done using schematic entry
 and using logic gates to complete the assignments. They do use
@@ -144,6 +144,9 @@ It is possible to use a VHDL or Verilog file as the top level design
 entity. When instantiating designs from BDF files, you can just use the
 design entity names. Note that in the corresponding VHDL files, the
 architecture name is always `bdf_type`.
+
+It is also possible to omit the VHDL testbench file. In that case, you
+have to use ModelSim's `force` command to supply stimuli.
 
 [[sec:environment]]
 == The Script’s Environment
