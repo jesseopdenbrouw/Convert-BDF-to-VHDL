@@ -1,4 +1,4 @@
-= Converting Altera BDF Files to VHDL Files and start Modelsim
+= Automating converting Altera BDF Files to VHDL Files and start Modelsim
 :sectnums:
 :listing-caption: Listing
 
